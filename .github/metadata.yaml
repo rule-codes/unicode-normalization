@@ -1,0 +1,2 @@
+description: Use this package when you need a string in one of the four Unicode normalization forms of UAX #15 (NFC, NFD, NFKC, NFKD), for example NFKC for stringprep or SASLprep.
+class: standard
