@@ -2,7 +2,7 @@ internal import Unicode_UCD
 
 extension Unicode.Normalization {
 
-    @frozen public enum Form: Sendable, Hashable, CaseIterable {
+    @frozen public enum Form: Hashable, CaseIterable {
         case d
         case c
         case kd
