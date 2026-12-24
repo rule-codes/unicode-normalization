@@ -13,6 +13,8 @@ extension Unicode.Normalization {
 extension Unicode.Normalization.Form {
 
     public func normalize(_ scalars: some Swift.Sequence<Unicode.Scalar>) -> [Unicode.Scalar] {
+        let scalars = Array(scalars)
+
         switch self {
         case .d:
             return Self.decompose(scalars, compatibility: false)
@@ -38,8 +40,9 @@ extension Unicode.Normalization.Form {
         return Array(composed.unicodeScalars)
     }
 
-    static func decompose(_ input: some Swift.Sequence<Unicode.Scalar>, compatibility: Bool) -> [Unicode.Scalar] {
+    static func decompose(_ input: [Unicode.Scalar], compatibility: Bool) -> [Unicode.Scalar] {
         var scalars: [Unicode.Scalar] = []
+        scalars.reserveCapacity(input.count)
         for scalar in input {
             append(scalar, compatibility: compatibility, to: &scalars)
         }
