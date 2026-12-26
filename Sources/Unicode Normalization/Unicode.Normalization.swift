@@ -1,4 +1,4 @@
 extension Unicode {
 
-    @frozen public enum Normalization {}
+    public enum Normalization {}
 }
