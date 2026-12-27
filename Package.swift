@@ -28,7 +28,8 @@ let package = Package(
             name: "Unicode Normalization Tests",
             dependencies: [
                 .target(name: "Unicode Normalization")
-            ]
+            ],
+            exclude: ["Fixtures"]
         ),
     ],
     swiftLanguageModes: [.v6]
