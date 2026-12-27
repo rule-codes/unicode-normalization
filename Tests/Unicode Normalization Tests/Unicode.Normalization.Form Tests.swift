@@ -59,4 +59,25 @@ extension `Unicode.Normalization.Form Tests`.Test.`Edge Case` {
         #expect(Test.scalars(.d, "a\u{0307}\u{0323}") == [0x61, 0x0323, 0x0307])
         #expect(Test.scalars(.d, "") == [])
     }
+
+    @Test
+    func `marks of one combining class keep their order`() {
+        #expect(Test.scalars(.d, "a\u{0301}\u{0300}") == [0x61, 0x0301, 0x0300])
+        #expect(Test.scalars(.d, "a\u{0300}\u{0301}") == [0x61, 0x0300, 0x0301])
+        #expect(Test.scalars(.d, "a\u{0301}\u{0323}\u{0300}") == [0x61, 0x0323, 0x0301, 0x0300])
+    }
+
+    @Test
+    func `marks are ordered between two starters and never across one`() {
+        #expect(
+            Test.scalars(.d, "\u{0307}\u{0323}a\u{0307}b\u{0323}\u{0307}\u{0323}c")
+                == [0x0323, 0x0307, 0x61, 0x0307, 0x62, 0x0323, 0x0323, 0x0307, 0x63]
+        )
+    }
+
+    @Test
+    func `marks of a decomposed scalar are ordered with the marks that follow it`() {
+        #expect(Test.scalars(.d, "\u{1E0B}\u{0323}") == [0x64, 0x0323, 0x0307])
+        #expect(Test.scalars(.d, "\u{1E69}") == [0x73, 0x0323, 0x0307])
+    }
 }

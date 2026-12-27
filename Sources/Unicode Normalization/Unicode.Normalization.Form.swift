@@ -43,39 +43,40 @@ extension Unicode.Normalization.Form {
     static func decompose(_ input: [Unicode.Scalar], compatibility: Bool) -> [Unicode.Scalar] {
         var scalars: [Unicode.Scalar] = []
         scalars.reserveCapacity(input.count)
+        var marks: [Unicode.Scalar] = []
         for scalar in input {
-            append(scalar, compatibility: compatibility, to: &scalars)
+            append(scalar, compatibility: compatibility, to: &scalars, marks: &marks)
         }
-        var start = scalars.startIndex
-        while start < scalars.endIndex {
-            guard scalars[start].properties.canonicalCombiningClass != .notReordered else {
-                start += 1
-                continue
-            }
-            var end = start
-            while end < scalars.endIndex, scalars[end].properties.canonicalCombiningClass != .notReordered {
-                end += 1
-            }
-            let ordered = scalars[start..<end].enumerated().sorted {
-                let left = $0.element.properties.canonicalCombiningClass
-                let right = $1.element.properties.canonicalCombiningClass
-                return left != right ? left < right : $0.offset < $1.offset
-            }
-            scalars.replaceSubrange(start..<end, with: ordered.map(\.element))
-            start = end
-        }
+        order(&marks, into: &scalars)
         return scalars
     }
 
-    static func append(_ scalar: Unicode.Scalar, compatibility: Bool, to scalars: inout [Unicode.Scalar]) {
+    static func append(
+        _ scalar: Unicode.Scalar,
+        compatibility: Bool,
+        to scalars: inout [Unicode.Scalar],
+        marks: inout [Unicode.Scalar]
+    ) {
         guard let decomposition = Unicode.UCD.Decomposition(scalar),
             compatibility || decomposition.kind == .canonical
         else {
+            guard scalar.properties.canonicalCombiningClass == .notReordered else {
+                marks.append(scalar)
+                return
+            }
+            order(&marks, into: &scalars)
             scalars.append(scalar)
             return
         }
         for part in decomposition.mapping {
-            append(part, compatibility: compatibility, to: &scalars)
+            append(part, compatibility: compatibility, to: &scalars, marks: &marks)
         }
+    }
+
+    static func order(_ marks: inout [Unicode.Scalar], into scalars: inout [Unicode.Scalar]) {
+        guard !marks.isEmpty else { return }
+        marks.sort { $0.properties.canonicalCombiningClass < $1.properties.canonicalCombiningClass }
+        scalars.append(contentsOf: marks)
+        marks.removeAll(keepingCapacity: true)
     }
 }
